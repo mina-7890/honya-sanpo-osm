@@ -52,6 +52,8 @@ island_poly = island + [(MIN_LAT, island[-1][1]), (MIN_LAT, island[0][1])]  # �
 land = [dp([xy(*p) for p in main_poly], 0.0004), dp([xy(*p) for p in island_poly], 0.0004)]
 
 roads_json = json.load(open(f"{HERE}/osm_roads.json"))
+if os.path.exists(f"{HERE}/onomichi_roads2.json"):  # 国道クラスの太い道（fetch_osm_area.py onomichi roads2）
+    roads_json["elements"] += json.load(open(f"{HERE}/onomichi_roads2.json"))["elements"]
 main_roads, small_roads, rails = [], [], []
 for e in roads_json["elements"]:
     g = [(p["lat"], p["lon"]) for p in e["geometry"]]
@@ -61,7 +63,7 @@ for e in roads_json["elements"]:
     t = e.get("tags", {})
     if t.get("railway"):
         rails.append(pts)
-    elif t.get("highway") in ("primary", "secondary", "tertiary"):
+    elif t.get("highway") in ("primary", "secondary", "tertiary", "motorway", "trunk", "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link"):
         main_roads.append(pts)
     else:
         small_roads.append(pts)

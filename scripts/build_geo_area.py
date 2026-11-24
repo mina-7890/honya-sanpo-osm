@@ -14,6 +14,7 @@ AREAS = {
     # 名前: (原点の緯度, 原点の経度, 残す範囲(南,西,北,東), Dartの定数名)
     "demachiyanagi": (35.0306702, 135.7731889, (35.008, 135.748, 35.052, 135.798), "kDemachiyanagiGeo"),
     "kitahama": (34.6915050, 135.5065821, (34.673, 135.485, 34.707, 135.528), "kKitahamaGeo"),
+    "matsumoto": (36.2307482, 137.9641918, (36.218, 137.953, 36.254, 137.992), "kMatsumotoGeo"),
     "kichijoji": (35.7031389, 139.5802187, (35.679, 139.541, 35.724, 139.617), "kKichijojiGeo"),
 }
 
@@ -87,7 +88,10 @@ def make(area):
         return s + "  ],\n"
 
     main_roads, small_roads, rails, water, water_lines, parks = [], [], [], [], [], []
-    for e in json.load(open(f"{HERE}/{area}_roads.json"))["elements"]:
+    road_els = json.load(open(f"{HERE}/{area}_roads.json"))["elements"]
+    if os.path.exists(f"{HERE}/{area}_roads2.json"):  # 国道クラスの太い道（取れた駅だけ）
+        road_els += json.load(open(f"{HERE}/{area}_roads2.json"))["elements"]
+    for e in road_els:
         if e["type"] != "way" or "geometry" not in e:
             continue
         g = [(p["lat"], p["lon"]) for p in e["geometry"]]
@@ -97,7 +101,7 @@ def make(area):
         pts = dp([xy(a, b) for a, b in g], 0.0008)
         if t.get("railway"):
             rails.append(pts)
-        elif t.get("highway") in ("primary", "secondary", "tertiary"):
+        elif t.get("highway") in ("primary", "secondary", "tertiary", "motorway", "trunk", "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link"):
             main_roads.append(pts)
         elif t.get("highway") in ("footway", "path", "service"):
             continue  # 細すぎる道は省く（容量のため）
