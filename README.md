@@ -5,8 +5,8 @@ This repository publishes the map-shape data (derived from OpenStreetMap) used b
 
 ## データについて / About the data
 
-- 地図の形（道・線路・川・池・公園・森）は、**© OpenStreetMap contributors** のデータから作っています。
-- Map shapes (roads, railways, rivers, ponds, parks, forests) are derived from data © OpenStreetMap contributors.
+- 地図の形（道・線路・川・池・海岸線・公園・森）は、**© OpenStreetMap contributors** のデータから作っています。
+- Map shapes (roads, railways, rivers, ponds, coastlines, parks, forests) are derived from data © OpenStreetMap contributors.
 - ライセンス / License: **Open Database License (ODbL) 1.0** — <https://opendatacommons.org/licenses/odbl/1-0/>
   帰属表示 / Attribution: <https://www.openstreetmap.org/copyright>
 - `data/osm/` … OpenStreetMap（Overpass API）から取得した、元のデータの抜き出し。
@@ -19,7 +19,7 @@ This repository publishes the map-shape data (derived from OpenStreetMap) used b
 |---|---|
 | `scripts/fetch_osm_area.py` | Overpass API から、範囲内の道・川・緑を取って `data/osm/` に保存する（混んでいて止まったら、同じコマンドで続きから再開する） |
 | `scripts/build_geo_data.py` | 尾道の形のデータ（`geo/onomichi_geo.dart`）を作る |
-| `scripts/build_geo_area.py` | 内陸の駅（出町柳・吉祥寺・北浜・松本）の形のデータ（`geo/<駅名>_geo.dart`）を作る |
+| `scripts/build_geo_area.py` | 尾道以外の駅（出町柳・吉祥寺・北浜・松本・大濠公園）の形のデータ（`geo/<駅名>_geo.dart`）を作る |
 | `tool/render_map_test.dart` | 形のデータから、地図の画像を描く（アプリ本体のプロジェクトの中で動かす参考用） |
 
 ```bash
@@ -29,7 +29,7 @@ python3 scripts/fetch_osm_area.py kichijoji green2   # 公園・森の補助（�
 python3 scripts/build_geo_area.py kichijoji          # geo/kichijoji_geo.dart ができる
 ```
 
-取得したデータの時期：尾道・出町柳は 2026年11月以前（尾道・北浜の国道クラスの道 `roads2` は 2026年11月）、吉祥寺・北浜・松本は 2026年11月。
+取得したデータの時期：尾道・出町柳は 2026年11月以前（尾道・北浜の国道クラスの道 `roads2` は 2026年11月）、吉祥寺・北浜・松本は 2026年11月、大濠公園は 2026年12月。
 Data retrieved from the Overpass API; timeframes as above (OpenStreetMap data changes over time).
 
 ## 手で足した緑地 / Hand-drawn green areas

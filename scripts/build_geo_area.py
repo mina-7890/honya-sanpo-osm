@@ -15,9 +15,41 @@ AREAS = {
     "demachiyanagi": (35.0306702, 135.7731889, (35.008, 135.748, 35.052, 135.798), "kDemachiyanagiGeo"),
     "kitahama": (34.6915050, 135.5065821, (34.673, 135.485, 34.707, 135.528), "kKitahamaGeo"),
     "matsumoto": (36.2307482, 137.9641918, (36.218, 137.953, 36.254, 137.992), "kMatsumotoGeo"),
+    "ohorikoen": (33.590105, 130.378760, (33.568, 130.357, 33.605, 130.403), "kOhorikoenGeo"),
     "kichijoji": (35.7031389, 139.5802187, (35.679, 139.541, 35.724, 139.617), "kKichijojiGeo"),
 }
 
+
+
+# 海と池の中の島を描く駅。水の面の向きをそろえ、島は逆向きにして「穴」にする（描く側は直さずに済む）
+SEA_AND_ISLANDS = {"ohorikoen"}
+
+
+def stitch(ways):
+    """向きを変えずに、端がつながる線をつないでいく（海岸線は向きに意味がある）。"""
+    ways, chains = list(ways), []
+    while ways:
+        c = ways.pop(0)
+        grew = True
+        while grew and c[0] != c[-1]:
+            grew = False
+            for i, s in enumerate(ways):
+                if s[0] == c[-1]:
+                    c = c + s[1:]
+                elif s[-1] == c[0]:
+                    c = s[:-1] + c
+                else:
+                    continue
+                ways.pop(i)
+                grew = True
+                break
+        chains.append(c)
+    return chains
+
+
+def oriented(pts, positive):
+    area = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]))
+    return pts if (area > 0) == positive else pts[::-1]
 
 
 def expand_relations(elements):
@@ -121,6 +153,29 @@ def make(area):
                 water.append(pts)
         elif t.get("waterway") in ("river", "canal", "stream"):
             water_lines.append(dp([xy(a, b) for a, b in g], 0.0006))
+    if area in SEA_AND_ISLANDS:
+        water = [oriented(p, True) for p in water]
+        holes = []
+        for e in json.load(open(f"{HERE}/{area}_water.json"))["elements"]:
+            if e["type"] != "relation":
+                continue
+            inner = [[(p["lat"], p["lon"]) for p in m["geometry"]]
+                     for m in e.get("members", []) if m.get("role") == "inner" and m.get("geometry")]
+            holes += [c for c in stitch(inner) if c[0] == c[-1] and len(c) > 3]
+        coast = [[(p["lat"], p["lon"]) for p in e["geometry"]]
+                 for e in json.load(open(f"{HERE}/{area}_coast.json"))["elements"]]
+        for c in stitch(coast):
+            if c[0] == c[-1]:
+                holes.append(c)  # 海の中の島
+                continue
+            # 開いた海岸線は東から西へ向かう（右手＝北が海）。地図の外の北側を回って閉じる
+            assert c[0][1] > c[-1][1], "海が北にある場合だけに対応"
+            ring = c + [(c[-1][0], 130.30), (33.70, 130.30), (33.70, 130.46), (c[0][0], 130.46)]
+            water.append(oriented(dp([xy(a, b) for a, b in ring], 0.0006), True))
+        for c in holes:
+            pts = dp([xy(a, b) for a, b in c[:-1]], 0.0006)
+            if len(pts) >= 3:
+                water.append(oriented(pts, False))
     green_els = json.load(open(f"{HERE}/{area}_green.json"))["elements"]
     if os.path.exists(f"{HERE}/{area}_green2.json"):  # 複数の線をまとめた形の公園・森（取れた駅だけ）
         green_els += json.load(open(f"{HERE}/{area}_green2.json"))["elements"]

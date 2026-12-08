@@ -14,18 +14,21 @@ AREAS = {
     "kitahama": (34.668, 135.480, 34.712, 135.533),
     "onomichi": (34.390, 133.175, 34.420, 133.228),  # 国道クラスの道（roads2）用
     "matsumoto": (36.213, 137.948, 36.259, 137.997),
+    "ohorikoen": (33.563, 130.352, 33.610, 130.408),
 }
 QUERIES = {
     "roads": '(way["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|service|footway|path)$"]({b});way["railway"~"^(rail|light_rail|subway|tram|narrow_gauge)$"]({b}););',
     # roads に入っていない、国道・県道クラスの太い道（trunk など）と、その出入口の道。roads と合わせて使う
     "roads2": '(way["highway"~"^(motorway|trunk|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"]({b}););',
     "water": '(way["waterway"~"^(river|stream|canal)$"]({b});way["natural"="water"]({b});way["waterway"="riverbank"]({b});relation["natural"="water"]({b});relation["waterway"="riverbank"]({b}););',
+    # 海のある駅だけ。海岸線（陸が進行方向の左、海が右）
+    "coast": '(way["natural"="coastline"]({b}););',
     "green": '(way["leisure"~"^(park|garden)$"]({b});way["landuse"~"^(forest|grass|meadow)$"]({b});way["natural"="wood"]({b}););',
     # 大きな公園・森は、複数の線をまとめた形（relation）で登録されていることが多い。green では拾えないぶんを足す
     "green2": '(relation["leisure"~"^(park|garden|nature_reserve)$"]({b});relation["landuse"~"^(forest|grass|meadow|recreation_ground)$"]({b});relation["natural"="wood"]({b});way["leisure"="nature_reserve"]({b});way["landuse"="recreation_ground"]({b}););',
 }
 
-GRID = {"kichijoji": (3, 4), "kitahama": (3, 3), "matsumoto": (3, 3)}  # 密集した街は、範囲を(行, 列)に分けて取り、あとで合わせる
+GRID = {"kichijoji": (3, 4), "kitahama": (3, 3), "matsumoto": (3, 3), "ohorikoen": (3, 3)}  # 密集した街は、範囲を(行, 列)に分けて取り、あとで合わせる
 ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
 
 
