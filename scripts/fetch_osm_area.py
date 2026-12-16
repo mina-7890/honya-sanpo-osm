@@ -15,6 +15,7 @@ AREAS = {
     "onomichi": (34.390, 133.175, 34.420, 133.228),  # 国道クラスの道（roads2）用
     "matsumoto": (36.213, 137.948, 36.259, 137.997),
     "ohorikoen": (33.563, 130.352, 33.610, 130.408),
+    "sendagi": (35.700, 139.733, 35.751, 139.793),
 }
 QUERIES = {
     "roads": '(way["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|service|footway|path)$"]({b});way["railway"~"^(rail|light_rail|subway|tram|narrow_gauge)$"]({b}););',
@@ -26,9 +27,11 @@ QUERIES = {
     "green": '(way["leisure"~"^(park|garden)$"]({b});way["landuse"~"^(forest|grass|meadow)$"]({b});way["natural"="wood"]({b}););',
     # 大きな公園・森は、複数の線をまとめた形（relation）で登録されていることが多い。green では拾えないぶんを足す
     "green2": '(relation["leisure"~"^(park|garden|nature_reserve)$"]({b});relation["landuse"~"^(forest|grass|meadow|recreation_ground)$"]({b});relation["natural"="wood"]({b});way["leisure"="nature_reserve"]({b});way["landuse"="recreation_ground"]({b}););',
+    # 霊園・墓地。緑に塗る駅だけ（build_geo_area.py は、ファイルがあれば緑に足す）
+    "cemetery": '(way["landuse"="cemetery"]({b});relation["landuse"="cemetery"]({b});way["amenity"="grave_yard"]({b});relation["amenity"="grave_yard"]({b}););',
 }
 
-GRID = {"kichijoji": (3, 4), "kitahama": (3, 3), "matsumoto": (3, 3), "ohorikoen": (3, 3)}  # 密集した街は、範囲を(行, 列)に分けて取り、あとで合わせる
+GRID = {"kichijoji": (3, 4), "kitahama": (3, 3), "matsumoto": (3, 3), "ohorikoen": (3, 3), "sendagi": (4, 4)}  # 密集した街は、範囲を(行, 列)に分けて取り、あとで合わせる
 ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
 
 

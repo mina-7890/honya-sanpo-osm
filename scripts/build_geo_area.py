@@ -16,6 +16,7 @@ AREAS = {
     "kitahama": (34.6915050, 135.5065821, (34.673, 135.485, 34.707, 135.528), "kKitahamaGeo"),
     "matsumoto": (36.2307482, 137.9641918, (36.218, 137.953, 36.254, 137.992), "kMatsumotoGeo"),
     "ohorikoen": (33.590105, 130.378760, (33.568, 130.357, 33.605, 130.403), "kOhorikoenGeo"),
+    "sendagi": (35.725545, 139.763281, (35.701, 139.734, 35.750, 139.792), "kSendagiGeo"),
     "kichijoji": (35.7031389, 139.5802187, (35.679, 139.541, 35.724, 139.617), "kKichijojiGeo"),
 }
 
@@ -179,6 +180,8 @@ def make(area):
     green_els = json.load(open(f"{HERE}/{area}_green.json"))["elements"]
     if os.path.exists(f"{HERE}/{area}_green2.json"):  # 複数の線をまとめた形の公園・森（取れた駅だけ）
         green_els += json.load(open(f"{HERE}/{area}_green2.json"))["elements"]
+    if os.path.exists(f"{HERE}/{area}_cemetery.json"):  # 緑に塗る霊園・墓地（指定した駅だけ）
+        green_els += json.load(open(f"{HERE}/{area}_cemetery.json"))["elements"]
     for e in expand_relations(green_els):
         if e["type"] != "way" or "geometry" not in e:
             continue
