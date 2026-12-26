@@ -18,12 +18,15 @@ AREAS = {
     "ohorikoen": (33.590105, 130.378760, (33.568, 130.357, 33.605, 130.403), "kOhorikoenGeo"),
     "sendagi": (35.725545, 139.763281, (35.701, 139.734, 35.750, 139.792), "kSendagiGeo"),
     "kichijoji": (35.7031389, 139.5802187, (35.679, 139.541, 35.724, 139.617), "kKichijojiGeo"),
+    "naha": (26.2171925, 127.6925906, (26.190, 127.660, 26.245, 127.725), "kNahaGeo"),
 }
 
 
 
 # 海と池の中の島を描く駅。水の面の向きをそろえ、島は逆向きにして「穴」にする（描く側は直さずに済む）
-SEA_AND_ISLANDS = {"ohorikoen"}
+SEA_AND_ISLANDS = {"ohorikoen", "naha"}
+# 開いた海岸線を閉じる外周。海が北にある駅は既定、那覇は海が西（海岸線は北→南西へ）
+SEA_CLOSE = {"naha": lambda c: c + [(c[-1][0], 127.63), (26.27, 127.63), (26.27, c[0][1])]}
 
 
 def stitch(ways):
@@ -124,6 +127,8 @@ def make(area):
     road_els = json.load(open(f"{HERE}/{area}_roads.json"))["elements"]
     if os.path.exists(f"{HERE}/{area}_roads2.json"):  # 国道クラスの太い道（取れた駅だけ）
         road_els += json.load(open(f"{HERE}/{area}_roads2.json"))["elements"]
+    if os.path.exists(f"{HERE}/{area}_monorail.json"):  # モノレール（取れた駅だけ。線路として描く）
+        road_els += json.load(open(f"{HERE}/{area}_monorail.json"))["elements"]
     for e in road_els:
         if e["type"] != "way" or "geometry" not in e:
             continue
@@ -169,9 +174,12 @@ def make(area):
             if c[0] == c[-1]:
                 holes.append(c)  # 海の中の島
                 continue
-            # 開いた海岸線は東から西へ向かう（右手＝北が海）。地図の外の北側を回って閉じる
-            assert c[0][1] > c[-1][1], "海が北にある場合だけに対応"
-            ring = c + [(c[-1][0], 130.30), (33.70, 130.30), (33.70, 130.46), (c[0][0], 130.46)]
+            if area in SEA_CLOSE:
+                ring = SEA_CLOSE[area](c)
+            else:
+                # 開いた海岸線は東から西へ向かう（右手＝北が海）。地図の外の北側を回って閉じる
+                assert c[0][1] > c[-1][1], "海が北にある場合だけに対応"
+                ring = c + [(c[-1][0], 130.30), (33.70, 130.30), (33.70, 130.46), (c[0][0], 130.46)]
             water.append(oriented(dp([xy(a, b) for a, b in ring], 0.0006), True))
         for c in holes:
             pts = dp([xy(a, b) for a, b in c[:-1]], 0.0006)
